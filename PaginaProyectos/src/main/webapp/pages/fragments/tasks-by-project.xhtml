@@ -1,0 +1,98 @@
+<ui:fragment
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="http://xmlns.jcp.org/jsf/html"
+        xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+        xmlns:f="http://xmlns.jcp.org/jsf/core"
+        xmlns:p="http://primefaces.org/ui">
+
+
+    <p:dialog id="dlgTasks" header="Tareas del Proyecto" widgetVar="dlgTasks"
+              modal="true" resizable="false" width="900">
+        <h:form id="frmTasks">
+            <h:panelGroup id="hdr" layout="block" styleClass="p-mb-2">
+                <p:selectOneMenu value="#{projectsController.taskPriorityFilter}" style="width:220px">
+                    <f:selectItem itemLabel="Todas las prioridades" itemValue="#{null}" />
+                    <f:selectItems value="#{com.aasencio.paginaproyectos.model.Task$Priority.values()}"/>
+                    <p:ajax listener="#{projectsController.filterTasks}" update="tblTasks"/>
+                </p:selectOneMenu>
+
+                <p:commandButton value="Nueva Tarea" icon="pi pi-plus" styleClass="p-ml-2"
+                                 actionListener="#{projectsController.openNewTask}"
+                                 update="dlgTask" oncomplete="PF('dlgTask').show();"/>
+            </h:panelGroup>
+
+            <p:dataTable id="tblTasks" value="#{projectsController.tasks}" var="t"
+                         rowKey="#{t.id}"
+                         rowStyleClass="#{projectsController.isOverdue(t) ? 'row-danger' : ''}">
+                <p:column headerText="ID" width="70">#{t.id}</p:column>
+                <p:column headerText="Título">#{t.title}</p:column>
+                <p:column headerText="Prioridad" width="120">#{t.priority}</p:column>
+                <p:column headerText="Vence" width="140">#{t.dueDate}</p:column>
+                <p:column headerText="Hecha" width="110">
+                    <p:commandButton icon="pi pi-check" title="Marcar/Desmarcar"
+                                     actionListener="#{projectsController.toggleDone(t)}"
+                                     update="tblTasks :growl"
+                                     styleClass="#{t.done ? 'ui-button-success' : ''}"/>
+                </p:column>
+                <p:column headerText="Acciones" width="240">
+                    <p:commandButton value="Editar" icon="pi pi-pencil"
+                                     actionListener="#{projectsController.setSelectedTask(t)}"
+                                     update="dlgTask" oncomplete="PF('dlgTask').show();" />
+                    <p:spacer width="6"/>
+
+
+                    <p:commandButton value="Eliminar" icon="pi pi-trash" styleClass="ui-button-danger"
+                                     process="@this" update="@none"
+                                     oncomplete="PF('confDelTask').show();">
+                        <f:setPropertyActionListener target="#{projectsController.selectedTask}" value="#{t}"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </p:dialog>
+
+
+    <p:dialog header="Confirmar" widgetVar="confDelTask" modal="true" resizable="false">
+        <h:form id="confTaskForm">
+            <h:outputText value="¿Eliminar la tarea seleccionada?"/>
+            <div class="p-mt-2">
+                <p:commandButton value="Sí, eliminar" icon="pi pi-check" styleClass="ui-button-danger"
+                                 actionListener="#{projectsController.deleteTask(projectsController.selectedTask)}"
+                                 update=":frmTasks:tblTasks :growl"
+                                 oncomplete="PF('confDelTask').hide();"/>
+                <p:spacer width="6"/>
+                <p:commandButton value="Cancelar" type="button" icon="pi pi-times"
+                                 onclick="PF('confDelTask').hide();"/>
+            </div>
+        </h:form>
+    </p:dialog>
+
+    <p:dialog header="Tarea" modal="true" widgetVar="dlgTask" id="dlgTask" resizable="false">
+        <h:form id="frmTask">
+            <p:messages/>
+            <h:panelGrid columns="2" styleClass="p-fluid">
+                <h:outputText value="Título"/>
+                <p:inputText value="#{projectsController.selectedTask.title}" required="true" label="Título"/>
+
+                <h:outputText value="Prioridad"/>
+                <p:selectOneMenu value="#{projectsController.selectedTask.priority}">
+                    <f:selectItems value="#{com.aasencio.paginaproyectos.model.Task$Priority.values()}"/>
+                </p:selectOneMenu>
+
+                <h:outputText value="Vence"/>
+                <p:datePicker id="dueDate" value="#{projectsController.selectedTask.dueDate}" pattern="yyyy-MM-dd">
+                    <f:validator validatorId="futureOrTodayDateValidator"/>
+                </p:datePicker>
+
+                <h:outputText value="Notas"/>
+                <p:inputTextarea value="#{projectsController.selectedTask.notes}" rows="3"/>
+            </h:panelGrid>
+
+            <p:commandButton value="Guardar" icon="pi pi-check"
+                             actionListener="#{projectsController.saveTask}"
+                             update=":frmTasks:tblTasks :growl" oncomplete="PF('dlgTask').hide();"/>
+        </h:form>
+    </p:dialog>
+
+</ui:fragment>
+

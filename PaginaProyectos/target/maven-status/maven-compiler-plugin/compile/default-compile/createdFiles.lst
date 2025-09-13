@@ -1,0 +1,9 @@
+com\aasencio\paginaproyectos\model\Project$Status.class
+com\aasencio\paginaproyectos\service\ProjectService.class
+com\aasencio\paginaproyectos\model\Task.class
+com\aasencio\paginaproyectos\controller\ProjectsController.class
+com\aasencio\paginaproyectos\repository\TaskRepository.class
+com\aasencio\paginaproyectos\repository\ProjectRepository.class
+com\aasencio\paginaproyectos\model\Project.class
+com\aasencio\paginaproyectos\model\Task$Priority.class
+com\aasencio\paginaproyectos\service\TaskService.class
